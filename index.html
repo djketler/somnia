@@ -180,7 +180,7 @@ textarea{height:100px;resize:vertical}
  <div><small>Somnia · Web edition</small><h1>Visual Grammar Laboratory</h1></div>
  <nav id="nav">
   <button data-do="home">Home</button>
-  <a href="waiting-bench.html" target="_blank" rel="noopener">The Waiting Bench ↗</a>
+  <a data-companion href="waiting-bench.html" target="_blank" rel="noopener">The Waiting Bench ↗</a>
  </nav>
  <button id="theme" title="Switch to Night mode">Night</button>
 </header>
@@ -1956,6 +1956,31 @@ $('files').innerHTML=btn('Import','import')+btn('Export','export')+btn('Save var
   new ResizeObserver(()=>{layout();renderPlane();}).observe($('stage'));
   refresh();requestAnimationFrame(frame);
   document.body.dataset.ready='yes';
+})();
+
+(()=>{
+  // Only keep a tab reference, never copy study data or reload a live editor.
+  const link=document.querySelector('header a[data-companion]');
+  const paired=location.hash==='#companion';
+  let other=paired?window.opener:null;
+  if(other)window.opener=null;
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[data-companion]');
+    if(!a||a.href!==link.href||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    if(other&&!other.closed){
+      other.focus();
+      setTimeout(()=>{
+        if(!document.hidden)message('Switch to the other tab to continue your study.');
+      },500);
+      return;
+    }
+    // Some embedded browsers open an isolated tab but return null. A second
+    // navigation could create two editors writing to the same project.
+    if(paired&&!other&&!confirm('This browser cannot switch tabs automatically. If the other study is still open, choose Cancel and switch to its tab. Open a new tab instead?'))return;
+    other=window.open(link.href+'#companion','_blank');
+    if(!other)message('If no new tab appeared, allow pop-ups or open the link in a new tab.');
+  });
 })();
 </script>
 </body>
